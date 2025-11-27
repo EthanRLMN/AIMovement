@@ -1,0 +1,68 @@
+﻿using System.Collections.Generic;
+using UnityEngine;
+
+
+public class AIDirector : MonoBehaviour
+{
+    #region  Variables
+    
+    private List<Unit> aiUnits = new List<Unit>();
+    [SerializeField] private float MaxSpeed = 10f; // Unit max speed
+    [SerializeField] private float AngularSpeed = 180f; // Unit angular speed (degrees per second)
+
+    #endregion
+    
+    
+    
+    #region Custom Functions
+    
+    
+    public void RegisterAIUnit(Unit unit)
+    {
+        if (!aiUnits.Contains(unit))
+            aiUnits.Add(unit);
+    }
+    
+    
+    public void UnregisterAIUnit(Unit unit)
+    {
+        if (aiUnits.Contains(unit))
+            aiUnits.Remove(unit);
+        
+        if (unit)
+            Destroy(unit.gameObject);
+    }
+    
+    
+    public void ClearAllUnits()
+    {
+        foreach (Unit unit in aiUnits)
+        {
+            if (unit)
+                Destroy(unit.gameObject);
+        }
+        aiUnits.Clear();
+    }
+    
+    
+    public void SendToPosition(Vector3 position)
+    {
+        foreach (Unit unit in aiUnits)
+            unit.SetTargetPos(position);
+    }
+
+    
+    public void SendUnitToPosition(Unit unit, Vector3 position)
+    {
+        unit.SetTargetPos(position);
+    }
+    
+    
+    public List<Unit> GetAIUnits()
+    {
+        return aiUnits;
+    }
+    
+    
+    #endregion
+}

@@ -7,12 +7,12 @@ namespace Navigation
     public class TileNavGraph : MonoBehaviour
     {
         // simple Singleton pattern
-	    static TileNavGraph instance = null;
-	    static public TileNavGraph Instance
+        private static TileNavGraph instance = null;
+	    public static TileNavGraph Instance
 	    {
 		    get
 		    {
-			    if (instance == null)
+			    if (!instance)
 				    instance = FindAnyObjectByType<TileNavGraph>();
 
                 return instance;

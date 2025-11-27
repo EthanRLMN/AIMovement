@@ -1,88 +1,104 @@
 ﻿using UnityEngine;
 using Vector3 = UnityEngine.Vector3;
 
+
 public class Movement : MonoBehaviour
 {
-    [SerializeField] private float MaxSpeed = 10f;
-    [SerializeField] private float AngularSpeed = 180f;
-    private Vector3 velocity = Vector3.zero;
-    private float rotation = 0f;
+    private float m_maxSpeed = 10f;
+    private float m_angularSpeed = 180f; // degrees per second
 
-    private float posOffsetY = 0.5f;
-    private Vector3 targetPos;
+    private readonly float m_posOffsetY = 0.5f;
+    private float m_rotation = 0f;
+    private Vector3 m_targetPos = Vector3.zero;
+    private Vector3 m_velocity = Vector3.zero;
+
+    
     public Vector3 TargetPos
     {
-        get => targetPos;
-        set { targetPos = value; targetPos.y += posOffsetY; }
+        get => m_targetPos;
+        set
+        {
+            m_targetPos = value;
+            m_targetPos.y += m_posOffsetY;
+        }
     }
+
+    public float MaxSpeed
+    {
+        get => m_maxSpeed;
+        set => m_maxSpeed = value;
+    }
+    
+    public float AngularSpeed
+    {
+        get => m_angularSpeed;
+        set => m_angularSpeed = value;
+    }
+
 
     private void Start()
     {
-        targetPos = transform.position;
+        m_targetPos = transform.position;
     }
 
-	public void Stop()
-	{
-		velocity = Vector3.zero;
-	}
-
-    protected float GetOrientationFromDirection(Vector3 direction)
+    
+    private void Update()
     {
-        if (direction.magnitude > 0.01f)
-	        return Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg; // Returns the target angle
-
-        return rotation;
+        ComputeSteering();
     }
 
-    // Update is called once per frame
-    private void Update ()
-    {
-	    ComputeSteering();
-
-		//      // keep position above the floor
-		//RaycastHit hitInfo = new RaycastHit();
-  //      if (Physics.Raycast(transform.position + Vector3.up * 10, Vector3.down, out hitInfo, 100, 1 << LayerMask.NameToLayer("Floor")))
-  //      {
-  //          transform.position = hitInfo.point + Vector3.up * posOffsetY;
-  //      }
-	}
-
+    
     private void OnDrawGizmos()
-	{
-		Gizmos.color = Color.blue;
-		Gizmos.DrawRay(transform.position, velocity);
-	}
+    {
+        Gizmos.color = Color.blue;
+        Gizmos.DrawRay(transform.position, m_velocity);
+    }
+
+    
+    public void Stop()
+    {
+        m_velocity = Vector3.zero;
+    }
 
 
-	private void ComputeSteering()
-	{
-		// Update position and rotation
-		transform.position += velocity * Time.deltaTime;
-		transform.eulerAngles = Vector3.up * rotation;
-		
-		Vector3 targetDir = (targetPos - transform.position);
-		Vector3 steerVelocity = targetDir - velocity;
-		    
-		velocity += steerVelocity * Time.deltaTime;
-		rotation += SteerRotation();
-		
-		// truncate to max speed
-		if (velocity.magnitude > MaxSpeed)
-		{
-			velocity.Normalize();
-			velocity *= MaxSpeed;
-		}
-	}
+    private float GetOrientationFromDirection(Vector3 direction)
+    {
+        if (direction.magnitude > Mathf.Epsilon)
+            return Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg; // Returns the target angle
+
+        return m_rotation;
+    }
 
 
-	private float SteerRotation()
-	{
-		float targetAngle = GetOrientationFromDirection(velocity);
-		float deltaAngle = Mathf.DeltaAngle(rotation, targetAngle);
-		
-		float rotationSpeed = Mathf.Abs(deltaAngle) / 180.0f * AngularSpeed; // scale speed based on angle difference
-		float smoothRotation = Mathf.Sign(deltaAngle) * Mathf.Min(rotationSpeed, Mathf.Abs(deltaAngle));
+    private void ComputeSteering()
+    {
+        // Update position and rotation
+        transform.position += m_velocity * Time.deltaTime;
+        transform.eulerAngles = Vector3.up * m_rotation;
 
-		return smoothRotation;
-	}
+        Vector3 targetDir = m_targetPos - transform.position;
+        Vector3 steerVelocity = targetDir - m_velocity;
+
+        m_velocity += steerVelocity * Time.deltaTime;
+        m_rotation += SteerRotation();
+
+        // truncate to max speed
+        if (!(m_velocity.magnitude > MaxSpeed))
+            return;
+        
+        m_velocity.Normalize();
+        m_velocity *= MaxSpeed;
+    }
+
+
+    private float SteerRotation()
+    {
+        float targetAngle = GetOrientationFromDirection(m_velocity);
+        float deltaAngle = Mathf.DeltaAngle(m_rotation, targetAngle);
+
+        float rotationSpeed = Mathf.Abs(deltaAngle) / 180.0f * m_angularSpeed; // scale speed based on angle difference
+        float smoothRotation = Mathf.Sign(deltaAngle) * Mathf.Min(rotationSpeed, Mathf.Abs(deltaAngle));
+
+        return smoothRotation;
+    }
 }
