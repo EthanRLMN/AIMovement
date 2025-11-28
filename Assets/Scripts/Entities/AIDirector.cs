@@ -19,6 +19,9 @@ public class AIDirector : MonoBehaviour
     
     public void RegisterAIUnit(Unit unit)
     {
+        if (!unit)
+            return;
+        
         if (!aiUnits.Contains(unit))
             aiUnits.Add(unit);
     }
@@ -26,21 +29,20 @@ public class AIDirector : MonoBehaviour
     
     public void UnregisterAIUnit(Unit unit)
     {
-        if (aiUnits.Contains(unit))
-            aiUnits.Remove(unit);
+        if (!unit)
+            return;
         
-        if (unit)
-            Destroy(unit.gameObject);
+        aiUnits.Remove(unit);
+        DestroyUnit(unit);
     }
     
     
     public void ClearAllUnits()
     {
         foreach (Unit unit in aiUnits)
-        {
             if (unit)
                 Destroy(unit.gameObject);
-        }
+        
         aiUnits.Clear();
     }
     
@@ -48,19 +50,34 @@ public class AIDirector : MonoBehaviour
     public void SendToPosition(Vector3 position)
     {
         foreach (Unit unit in aiUnits)
-            unit.SetTargetPos(position);
+            if (unit) 
+                unit.SetTargetPos(position);
     }
 
     
     public void SendUnitToPosition(Unit unit, Vector3 position)
     {
-        unit.SetTargetPos(position);
+        if (unit) 
+            unit.SetTargetPos(position);
     }
     
     
     public List<Unit> GetAIUnits()
     {
         return aiUnits;
+    }
+
+
+    public Unit GetLeadUnit()
+    {
+        return aiUnits[0] != null ? aiUnits[0] : null;
+    }
+
+
+    public void DestroyUnit(Unit unit)
+    {
+        if (unit)
+            Destroy(unit.gameObject);
     }
     
     

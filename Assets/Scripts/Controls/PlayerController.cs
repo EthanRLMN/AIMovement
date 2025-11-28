@@ -5,28 +5,19 @@ using UnityEngine;
 public class PlayerController : MonoBehaviour
 {
     [SerializeField] private GameObject TargetCursorPrefab = null;
-    [SerializeField] private GameObject UnitPrefab = null;
-    [SerializeField] private Transform PlayerStart = null;
-
-    private GameObject targetCursor = null;
-    private Unit unit = null;
-
     
+    private GameObject targetCursor = null;
+    private AIDirector aiDirector = null;
+
+
+    private void Awake()
+    {
+        aiDirector = FindFirstObjectByType<AIDirector>();
+    }
+
+
     private void Start()
     {
-        if (UnitPrefab)
-        {
-            GameObject unitInst = Instantiate(UnitPrefab, PlayerStart, false);
-            unitInst.transform.parent = null;
-            unit = unitInst.GetComponent<Unit>();
-
-            Ray ray = new Ray(unitInst.transform.position, Vector3.down);
-            if (Physics.Raycast(ray, out RaycastHit raycastInfo, 10f, 1 << LayerMask.NameToLayer("Floor")))
-                unitInst.transform.position = raycastInfo.point;
-
-            unit.SetSelected(true);
-        }
-
         OnMouseClicked += () =>
         {
             int floorLayer = 1 << LayerMask.NameToLayer("Floor");
@@ -42,7 +33,8 @@ public class PlayerController : MonoBehaviour
             GetTargetCursor().transform.position = targetPos;
 
             if (TileNavGraph.Instance.IsPosValid(newPos))
-                unit.SetTargetPos(newPos);
+                if (aiDirector)
+                    aiDirector.SendToPosition(newPos);
         };
     }
 
