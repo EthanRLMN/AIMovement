@@ -4,13 +4,17 @@ using Vector3 = UnityEngine.Vector3;
 
 public class Movement : MonoBehaviour
 {
-    private float m_maxSpeed = 10f;
-    private float m_angularSpeed = 180f; // degrees per second
-
-    private readonly float m_posOffsetY = 0.5f;
+    [SerializeField] private float m_maxSpeed = 10f;
+    [SerializeField] private float m_angularSpeed = 360f; // degrees per second
+    [SerializeField] private float m_arrivalRadius = 10f;
+    [SerializeField] private float m_stopDistace = 0.1f;
+    
     private float m_rotation = 0f;
+    private readonly float m_posOffsetY = 0.5f;
     private Vector3 m_targetPos = Vector3.zero;
     private Vector3 m_velocity = Vector3.zero;
+
+    private bool isStopped = false;
 
     
     public Vector3 TargetPos
@@ -58,6 +62,7 @@ public class Movement : MonoBehaviour
     public void Stop()
     {
         m_velocity = Vector3.zero;
+        return;
     }
 
 
@@ -72,33 +77,42 @@ public class Movement : MonoBehaviour
 
     private void ComputeSteering()
     {
-        // Update position and rotation
-        transform.position += m_velocity * Time.deltaTime;
-        transform.eulerAngles = Vector3.up * m_rotation;
-
-        Vector3 targetDir = m_targetPos - transform.position;
-        Vector3 steerVelocity = targetDir - m_velocity;
-
-        m_velocity += steerVelocity * Time.deltaTime;
-        m_rotation += SteerRotation();
-
-        // truncate to max speed
-        if (!(m_velocity.magnitude > MaxSpeed))
+        if (isStopped)
             return;
         
-        m_velocity.Normalize();
-        m_velocity *= MaxSpeed;
+        Vector3 pos = transform.position;
+        Vector3 targetRange = m_targetPos - pos;
+        float distance = targetRange.magnitude;
+        
+        if (distance < m_stopDistace)
+            Stop();
+        
+        Vector3 targetDir = targetRange.normalized;
+        Vector3 targetVelocity = targetDir * MaxSpeed;
+        
+        if (distance < m_arrivalRadius)
+        {
+            float rangeScale = distance / m_arrivalRadius;
+            targetVelocity *= rangeScale;
+        }
+        
+        m_velocity = Vector3.Lerp(m_velocity, targetVelocity, Time.deltaTime * 8f);
+        transform.position += m_velocity * Time.deltaTime;
+        
+        ComputeRotation();
     }
 
 
-    private float SteerRotation()
+    private void ComputeRotation()
     {
+        if (m_velocity.sqrMagnitude < Mathf.Epsilon)
+            return;
+        
         float targetAngle = GetOrientationFromDirection(m_velocity);
         float deltaAngle = Mathf.DeltaAngle(m_rotation, targetAngle);
-
-        float rotationSpeed = Mathf.Abs(deltaAngle) / 180.0f * m_angularSpeed; // scale speed based on angle difference
-        float smoothRotation = Mathf.Sign(deltaAngle) * Mathf.Min(rotationSpeed, Mathf.Abs(deltaAngle));
-
-        return smoothRotation;
+        float rotationStep = Mathf.Sign(deltaAngle) * Mathf.Min(Mathf.Abs(deltaAngle), AngularSpeed * Time.deltaTime);
+        
+        m_rotation += rotationStep;
+        transform.eulerAngles = Vector3.up * m_rotation;
     }
 }

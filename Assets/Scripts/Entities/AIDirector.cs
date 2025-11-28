@@ -7,13 +7,11 @@ public class AIDirector : MonoBehaviour
     #region  Variables
     
     private List<Unit> aiUnits = new List<Unit>();
-    [SerializeField] private float MaxSpeed = 10f; // Unit max speed
-    [SerializeField] private float AngularSpeed = 180f; // Unit angular speed (degrees per second)
 
     #endregion
-    
-    
-    
+
+
+
     #region Custom Functions
     
     
@@ -50,15 +48,21 @@ public class AIDirector : MonoBehaviour
     public void SendToPosition(Vector3 position)
     {
         foreach (Unit unit in aiUnits)
-            if (unit) 
-                unit.SetTargetPos(position);
+        {
+            if (!unit)
+                return;
+            
+            unit.SetTargetPos(position);
+        }
     }
 
     
     public void SendUnitToPosition(Unit unit, Vector3 position)
     {
-        if (unit) 
-            unit.SetTargetPos(position);
+        if (!unit)
+            return;
+        
+        unit.SetTargetPos(position);
     }
     
     

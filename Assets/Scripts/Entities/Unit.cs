@@ -21,7 +21,6 @@ public class Unit : SelectableEntity
         get => m_currentState;
         set => m_currentState = value;
     }
-
     
     
     protected override void Awake()
@@ -30,11 +29,17 @@ public class Unit : SelectableEntity
         m_movement = GetComponent<Movement>();
 	}
 
-    
-    
+
+    private void Update()
+    {
+        UpdateStateMachine();
+    }
+
+
     public void SetTargetPos(Vector3 pos)
     {
         m_movement.TargetPos = pos;
+        SetState(State.Seek);
     }
     
     
@@ -48,4 +53,69 @@ public class Unit : SelectableEntity
     {
         m_movement.AngularSpeed = angularSpeed;
     }
+    
+    
+    
+    # region State Machine
+    
+    private void UpdateStateMachine()
+    {
+        switch (m_currentState)
+        {
+            case State.Idle:
+                UpdateIdle();
+                break;
+
+            case State.Seek:
+                UpdateSeek();
+                break;
+
+            case State.Arrive:
+                UpdateArrive();
+                break;
+        }
+    }
+    
+    
+    private void SetState(State newState)
+    {
+        m_currentState = newState;
+
+        switch (newState)
+        {
+            case State.Idle:
+                m_movement.Stop();
+                break;
+            
+            case State.Seek:
+                m_movement.MaxSpeed = 10f;
+                break;
+        }
+    }
+    
+    
+    private void UpdateIdle() {}
+
+
+    private void UpdateSeek()
+    {
+        float distance = Vector3.Distance(transform.position, m_movement.TargetPos);
+        if (distance < 2f)
+            SetState(State.Arrive);
+    }
+
+
+    private void UpdateArrive()
+    {
+        float distance = Vector3.Distance(transform.position, m_movement.TargetPos);
+
+        if (distance <= 0.2f)
+        {
+            m_movement.Stop();
+            SetState(State.Idle);
+            return;
+        }
+    }
+    
+    #endregion
 }
