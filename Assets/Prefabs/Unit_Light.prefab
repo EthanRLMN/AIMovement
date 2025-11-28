@@ -125,7 +125,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_maxSpeed: 10
-  m_angularSpeed: 360
+  m_angularSpeed: 300
   m_arrivalRadius: 10
   m_stopDistace: 0.1
 --- !u!114 &11445054

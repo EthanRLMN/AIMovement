@@ -7,6 +7,7 @@ public class AIDirector : MonoBehaviour
     #region  Variables
     
     private List<Unit> aiUnits = new List<Unit>();
+    public Unit LeadUnit { get; private set; } = null;
 
     #endregion
 

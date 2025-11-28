@@ -56,6 +56,10 @@ public class Movement : MonoBehaviour
     {
         Gizmos.color = Color.blue;
         Gizmos.DrawRay(transform.position, m_velocity);
+        Gizmos.color = Color.red;
+        Gizmos.DrawRay(transform.position, m_targetPos - transform.position);
+        Gizmos.color = Color.green;
+        Gizmos.DrawRay(transform.position, (m_targetPos - transform.position) - m_velocity);
     }
 
     
@@ -96,7 +100,7 @@ public class Movement : MonoBehaviour
             targetVelocity *= rangeScale;
         }
         
-        m_velocity = Vector3.Lerp(m_velocity, targetVelocity, Time.deltaTime * 8f);
+        m_velocity = Vector3.Lerp(m_velocity, targetVelocity, Time.deltaTime);
         transform.position += m_velocity * Time.deltaTime;
         
         ComputeRotation();
