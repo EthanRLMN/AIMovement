@@ -74,6 +74,8 @@ public class Unit : SelectableEntity
                 UpdateArrive();
                 break;
         }
+        
+        Debug.Log(m_currentState);
     }
     
     

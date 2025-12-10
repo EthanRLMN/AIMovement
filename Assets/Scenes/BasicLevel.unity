@@ -209,8 +209,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15a273ec1b714056b7a342a40ab62690, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  MaxSpeed: 10
-  AngularSpeed: 180
+  formationPrefab: {fileID: 2680756384192097440, guid: 9a8649e984451ce48a87bcc28274a091,
+    type: 3}
+  aiUnits: []
 --- !u!4 &710318184
 Transform:
   m_ObjectHideFlags: 0
@@ -694,7 +695,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c20318280e03420aa446ae372da57282, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  unitPrefab: {fileID: 115766, guid: b9f2f9304d9b6aa47ad47b69c4c601cf, type: 3}
+  unitFormations:
+  - {fileID: 2680756384192097440, guid: 9a8649e984451ce48a87bcc28274a091, type: 3}
+  unitToSpawn: {fileID: 2680756384192097440, guid: 9a8649e984451ce48a87bcc28274a091,
+    type: 3}
   unitStart: {fileID: 2031984639}
   initialSpawnCount: 1
 --- !u!1660057539 &9223372036854775807
@@ -703,8 +707,8 @@ SceneRoots:
   m_Roots:
   - {fileID: 1582600689}
   - {fileID: 817550762}
+  - {fileID: 710318184}
   - {fileID: 742856149}
   - {fileID: 1157296501}
-  - {fileID: 710318184}
   - {fileID: 2031984640}
   - {fileID: 761582503}

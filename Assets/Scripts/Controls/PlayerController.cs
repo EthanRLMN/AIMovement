@@ -7,13 +7,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private GameObject TargetCursorPrefab = null;
     
     private GameObject targetCursor = null;
-    private AIDirector aiDirector = null;
-
-
-    private void Awake()
-    {
-        aiDirector = FindFirstObjectByType<AIDirector>();
-    }
+    
 
 
     private void Start()
@@ -33,8 +27,7 @@ public class PlayerController : MonoBehaviour
             GetTargetCursor().transform.position = targetPos;
 
             if (TileNavGraph.Instance.IsPosValid(newPos))
-                if (aiDirector)
-                    aiDirector.SendToPosition(newPos);
+                    AIDirector.Instance.SendToPosition(newPos);
         };
     }
 

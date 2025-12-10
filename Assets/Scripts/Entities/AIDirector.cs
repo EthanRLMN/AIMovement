@@ -5,15 +5,70 @@ using UnityEngine;
 public class AIDirector : MonoBehaviour
 {
     #region  Variables
+
+    [SerializeField] private GameObject formationPrefab = null;
+    public List<GameObject> aiUnits = new List<GameObject>();
+    public GameObject LeadUnit { get; private set; } = null;
+    private GameObject formationInstance = null;
     
-    private List<Unit> aiUnits = new List<Unit>();
-    public Unit LeadUnit { get; private set; } = null;
+    private static AIDirector instance = null;
+    public static AIDirector Instance => instance;
 
     #endregion
 
 
+    
+    #region Unity Functions
+
+    private void Awake()
+    {
+        InitInstance();
+    }
+
+
+    private void Start()
+    {
+        SetupFormation();
+    }
+
+    #endregion
+    
+    
 
     #region Custom Functions
+
+    
+    private void InitInstance()
+    {
+        if (instance != null && instance != this)
+        {
+            Destroy(this.gameObject);
+            return;
+        }
+        
+        instance = this;
+        DontDestroyOnLoad(this);
+    }
+
+    
+    private void SetupFormation()
+    {
+        if (formationPrefab == null)
+            return;
+        
+        formationInstance = Instantiate(formationPrefab, Vector3.zero, Quaternion.identity);
+        LeadUnit = formationInstance.transform.GetChild(0).gameObject;
+        
+        // Register all units in the formation except the lead unit
+        for (int i = 1; i < formationInstance.transform.childCount; ++i)
+        {
+            GameObject unitObj = formationInstance.transform.GetChild(i).gameObject;
+            Unit unit = unitObj.GetComponent<Unit>();
+            
+            if (unit)
+                RegisterAIUnit(unit);
+        }
+    }
     
     
     public void RegisterAIUnit(Unit unit)
@@ -21,8 +76,8 @@ public class AIDirector : MonoBehaviour
         if (!unit)
             return;
         
-        if (!aiUnits.Contains(unit))
-            aiUnits.Add(unit);
+        if (!aiUnits.Contains(unit.gameObject))
+            aiUnits.Add(unit.gameObject);
     }
     
     
@@ -31,14 +86,14 @@ public class AIDirector : MonoBehaviour
         if (!unit)
             return;
         
-        aiUnits.Remove(unit);
+        aiUnits.Remove(unit.gameObject);
         DestroyUnit(unit);
     }
     
     
     public void ClearAllUnits()
     {
-        foreach (Unit unit in aiUnits)
+        foreach (GameObject unit in aiUnits)
             if (unit)
                 Destroy(unit.gameObject);
         
@@ -48,38 +103,29 @@ public class AIDirector : MonoBehaviour
     
     public void SendToPosition(Vector3 position)
     {
-        foreach (Unit unit in aiUnits)
+        LeadUnit.TryGetComponent(out Unit leadUnit);
+        leadUnit.SetTargetPos(position);
+        
+        for (int i = 1; i < aiUnits.Count; ++i)
         {
-            if (!unit)
-                return;
+            GameObject unit = aiUnits[i];
             
-            unit.SetTargetPos(position);
+            if (!unit)
+                continue;
+            
+            unit.TryGetComponent(out Unit u);
+            u.SetTargetPos(position);
         }
     }
-
-    
-    public void SendUnitToPosition(Unit unit, Vector3 position)
-    {
-        if (!unit)
-            return;
-        
-        unit.SetTargetPos(position);
-    }
     
     
-    public List<Unit> GetAIUnits()
+    public List<GameObject> GetAIUnits()
     {
         return aiUnits;
     }
 
 
-    public Unit GetLeadUnit()
-    {
-        return aiUnits[0] != null ? aiUnits[0] : null;
-    }
-
-
-    public void DestroyUnit(Unit unit)
+    private void DestroyUnit(Unit unit)
     {
         if (unit)
             Destroy(unit.gameObject);
