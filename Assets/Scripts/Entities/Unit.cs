@@ -12,15 +12,13 @@ public class Unit : SelectableEntity
         Arrive = 4
     }
     
+    
+    public State CurrentState { get => m_currentState; set => m_currentState = value; }
+    public Vector3 FormationOffset { get; set; } = Vector3.zero;
+    
     private Movement m_movement;
     private State m_currentState = State.Idle;
     
-    
-    public State CurrentState
-    {
-        get => m_currentState;
-        set => m_currentState = value;
-    }
     
     
     protected override void Awake()

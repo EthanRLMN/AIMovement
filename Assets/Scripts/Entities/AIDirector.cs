@@ -6,10 +6,8 @@ public class AIDirector : MonoBehaviour
 {
     #region  Variables
 
-    [SerializeField] private GameObject formationPrefab = null;
     public List<GameObject> aiUnits = new List<GameObject>();
-    public GameObject LeadUnit { get; private set; } = null;
-    private GameObject formationInstance = null;
+    public GameObject LeadUnit { get; set; } = null;
     
     private static AIDirector instance = null;
     public static AIDirector Instance => instance;
@@ -23,12 +21,6 @@ public class AIDirector : MonoBehaviour
     private void Awake()
     {
         InitInstance();
-    }
-
-
-    private void Start()
-    {
-        SetupFormation();
     }
 
     #endregion
@@ -49,26 +41,6 @@ public class AIDirector : MonoBehaviour
         instance = this;
         DontDestroyOnLoad(this);
     }
-
-    
-    private void SetupFormation()
-    {
-        if (formationPrefab == null)
-            return;
-        
-        formationInstance = Instantiate(formationPrefab, Vector3.zero, Quaternion.identity);
-        LeadUnit = formationInstance.transform.GetChild(0).gameObject;
-        
-        // Register all units in the formation except the lead unit
-        for (int i = 1; i < formationInstance.transform.childCount; ++i)
-        {
-            GameObject unitObj = formationInstance.transform.GetChild(i).gameObject;
-            Unit unit = unitObj.GetComponent<Unit>();
-            
-            if (unit)
-                RegisterAIUnit(unit);
-        }
-    }
     
     
     public void RegisterAIUnit(Unit unit)
@@ -78,6 +50,11 @@ public class AIDirector : MonoBehaviour
         
         if (!aiUnits.Contains(unit.gameObject))
             aiUnits.Add(unit.gameObject);
+        
+        if (LeadUnit)
+            unit.FormationOffset = unit.transform.position - LeadUnit.transform.position;
+        
+        unit.SetSelected(true);
     }
     
     
@@ -103,8 +80,13 @@ public class AIDirector : MonoBehaviour
     
     public void SendToPosition(Vector3 position)
     {
+        if (!LeadUnit)
+            return;
+        
         LeadUnit.TryGetComponent(out Unit leadUnit);
         leadUnit.SetTargetPos(position);
+        
+        Quaternion targetRotation = Quaternion.LookRotation((position - leadUnit.transform.position).normalized);
         
         for (int i = 1; i < aiUnits.Count; ++i)
         {
@@ -114,7 +96,10 @@ public class AIDirector : MonoBehaviour
                 continue;
             
             unit.TryGetComponent(out Unit u);
-            u.SetTargetPos(position);
+            
+            Vector3 rotatedOffset = targetRotation * u.FormationOffset;
+            Vector3 target = position + rotatedOffset;
+            u.SetTargetPos(target);
         }
     }
     

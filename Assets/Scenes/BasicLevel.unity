@@ -209,8 +209,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 15a273ec1b714056b7a342a40ab62690, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  formationPrefab: {fileID: 2680756384192097440, guid: 9a8649e984451ce48a87bcc28274a091,
-    type: 3}
   aiUnits: []
 --- !u!4 &710318184
 Transform:
@@ -695,12 +693,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c20318280e03420aa446ae372da57282, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  unitFormations:
+  unitFormationPrefabs:
   - {fileID: 2680756384192097440, guid: 9a8649e984451ce48a87bcc28274a091, type: 3}
-  unitToSpawn: {fileID: 2680756384192097440, guid: 9a8649e984451ce48a87bcc28274a091,
+  unitFormationToSpawn: {fileID: 2680756384192097440, guid: 9a8649e984451ce48a87bcc28274a091,
     type: 3}
   unitStart: {fileID: 2031984639}
-  initialSpawnCount: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
