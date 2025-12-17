@@ -124,10 +124,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2857b4dc56fabdb44956d2fda9c0d8ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_maxSpeed: 10
-  m_angularSpeed: 300
+  m_maxSpeed: 7.5
+  m_angularSpeed: 720
   m_arrivalRadius: 3
-  m_stopDistace: 0.1
+  m_stopDistace: 0.3
+  m_waypointRadius: 0.3
+  m_minSpeedNearTarget: 0.05
+  m_minDistanceForClamp: 0.3
+  m_velocitySmoothFactor: 1
 --- !u!114 &11445054
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -28,6 +28,7 @@ public class AIDirector : MonoBehaviour
 
     private List <NodeRecord> OpenList = new List<NodeRecord>();
     private List <NodeRecord> ClosedList = new List<NodeRecord>();
+    private List<GameObject> pathPoints = new List<GameObject>();
 
     #endregion
 
@@ -45,6 +46,21 @@ public class AIDirector : MonoBehaviour
     
 
     #region Custom Functions
+
+    // Destroy all existing path points and clear the list
+    private void ClearPathPoints()
+    {
+        if (pathPoints == null)
+            return;
+
+        foreach (GameObject point in pathPoints)
+        {
+            if (point)
+                Destroy(point);
+        }
+
+        pathPoints.Clear();
+    }
 
 
     private void InitFirstNode()
@@ -76,6 +92,8 @@ public class AIDirector : MonoBehaviour
 
     private void ComputeNodes()
     {
+        ClearPathPoints();
+
         TileNavGraph navGraph = TileNavGraph.Instance;
         NodeRecord currentNode = null;
      
@@ -160,10 +178,19 @@ public class AIDirector : MonoBehaviour
         }
 
         // Reconstruct path from goal to start using ClosedList
+        var reconstructedPath = new List<Vector3>();
+        
         while (currentNode.Node != startNode)
         {
-            Instantiate(GameObject.CreatePrimitive(PrimitiveType.Sphere), currentNode.Node.Position + Vector3.up * 0.5f, Quaternion.identity);
-
+            Vector3 worldPos = currentNode.Node.Position + Vector3.up * 0.5f;
+            
+            // Store path position for movement
+            reconstructedPath.Add(worldPos);
+            
+            // Optional: still instantiate debug spheres so we can see the path
+            GameObject point = Instantiate(GameObject.CreatePrimitive(PrimitiveType.Sphere), worldPos, Quaternion.identity);
+            pathPoints.Add(point);
+            
             if (currentNode.Connection == null || currentNode.Connection.FromNode == null)
                 break;
 
@@ -172,6 +199,16 @@ public class AIDirector : MonoBehaviour
 
             if (currentNode == null)
                 break;
+        }
+        
+        // Path is currently from goal -> start, reverse to get start -> goal
+        reconstructedPath.Reverse();
+
+        // Send the computed path to the lead unit so it can follow it
+        if (LeadUnit && LeadUnit.TryGetComponent(out Movement movement))
+        {
+            // Pass a copy to avoid external modifications to internal list
+            movement.SetPath(new List<Vector3>(reconstructedPath));
         }
         
         OpenList.Clear();
@@ -200,7 +237,6 @@ public class AIDirector : MonoBehaviour
         }
         
         instance = this;
-        DontDestroyOnLoad(this);
     }
     
     
@@ -247,6 +283,7 @@ public class AIDirector : MonoBehaviour
         LeadUnit.TryGetComponent(out Unit leadUnit);
         leadUnit.SetTargetPos(position);
         
+        // Compute path and send it to the lead unit
         ComputeNodes();
         
         Quaternion targetRotation = Quaternion.LookRotation((position - leadUnit.transform.position).normalized);
