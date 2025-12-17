@@ -2,6 +2,7 @@
 using System.Linq;
 using Navigation;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 
 public class NodeRecord
@@ -26,19 +27,26 @@ public class AIDirector : MonoBehaviour
     private Node startNode = null;
     private Node goalNode = null;
 
-    private List <NodeRecord> OpenList = new List<NodeRecord>();
-    private List <NodeRecord> ClosedList = new List<NodeRecord>();
+    private List<NodeRecord> OpenList = new List<NodeRecord>();
+    private List<NodeRecord> ClosedList = new List<NodeRecord>();
     private List<GameObject> pathPoints = new List<GameObject>();
+
+    [SerializeField] private bool usePathfindingInThisScene = true;
 
     #endregion
 
 
-    
     #region Unity Functions
 
     private void Awake()
     {
         InitInstance();
+
+        Scene activeScene = SceneManager.GetActiveScene();
+        if (activeScene.buildIndex == 0)
+            usePathfindingInThisScene = false;
+        else if (activeScene.buildIndex == 1)
+            usePathfindingInThisScene = true;
     }
 
     #endregion
@@ -47,7 +55,6 @@ public class AIDirector : MonoBehaviour
 
     #region Custom Functions
 
-    // Destroy all existing path points and clear the list
     private void ClearPathPoints()
     {
         if (pathPoints == null)
@@ -92,6 +99,9 @@ public class AIDirector : MonoBehaviour
 
     private void ComputeNodes()
     {
+        if (!usePathfindingInThisScene)
+            return;
+
         ClearPathPoints();
 
         TileNavGraph navGraph = TileNavGraph.Instance;
@@ -99,7 +109,6 @@ public class AIDirector : MonoBehaviour
      
         InitFirstNode();
 
-        // If init failed (start or goal null), abort path computation safely
         if (startNode == null || goalNode == null)
             return;
 
@@ -107,7 +116,7 @@ public class AIDirector : MonoBehaviour
         
         while (OpenList.Count > 0)
         {
-            OpenList.Sort((a, b) =>
+            OpenList.Sort((NodeRecord a, NodeRecord b) =>
             {
                 float fa = a.CostSoFar + a.HeuristicCost;
                 float fb = b.CostSoFar + b.HeuristicCost;
@@ -128,25 +137,21 @@ public class AIDirector : MonoBehaviour
                 if (neighbour == null)
                     continue;
                 
-                if (ClosedList.Exists(nr => nr.Node == neighbour))
+                if (ClosedList.Exists((NodeRecord nr) => nr.Node == neighbour))
                     continue;
 
-                // Calculate cost to reach neighbour (should fix some pathfinding issues)
-                int connectionCost = navGraph.GetConnectionsGraph[currentNode.Node].First(c => c.ToNode == neighbour).Cost;
+                int connectionCost = navGraph.GetConnectionsGraph[currentNode.Node].First((Connection c) => c.ToNode == neighbour).Cost;
                 float totalCost = currentNode.CostSoFar + connectionCost;
 
-                // Check if neighbour is already in the open list
-                NodeRecord openNodeRecord = OpenList.Find(nr => nr.Node == neighbour);
+                NodeRecord openNodeRecord = OpenList.Find((NodeRecord nr) => nr.Node == neighbour);
                 
                 if (openNodeRecord != null)
                 {
-                    // If existing path is better or equal, skip
                     if (openNodeRecord.CostSoFar <= totalCost)
                         continue;
                 }
                 else
                 {
-                    // Create a new record for this neighbour
                     openNodeRecord = new NodeRecord
                     {
                         Node = neighbour
@@ -155,7 +160,6 @@ public class AIDirector : MonoBehaviour
                     OpenList.Add(openNodeRecord);
                 }
                 
-                // Update record with better path
                 openNodeRecord.CostSoFar = totalCost;
                 openNodeRecord.HeuristicCost = ComputeHeuristic(openNodeRecord.Node, goalNode);
                 openNodeRecord.Connection = new Connection
@@ -168,7 +172,6 @@ public class AIDirector : MonoBehaviour
             ClosedList.Add(currentNode);
         }
 
-        // If we didn't reach the goal, no path exists
         if (!goalReached)
         {
             Debug.LogWarning("A* failed: no path found between start and goal.");
@@ -177,17 +180,14 @@ public class AIDirector : MonoBehaviour
             return;
         }
 
-        // Reconstruct path from goal to start using ClosedList
-        var reconstructedPath = new List<Vector3>();
+        List<Vector3> reconstructedPath = new List<Vector3>();
         
         while (currentNode.Node != startNode)
         {
             Vector3 worldPos = currentNode.Node.Position + Vector3.up * 0.5f;
             
-            // Store path position for movement
             reconstructedPath.Add(worldPos);
             
-            // Optional: still instantiate debug spheres so we can see the path
             GameObject point = Instantiate(GameObject.CreatePrimitive(PrimitiveType.Sphere), worldPos, Quaternion.identity);
             pathPoints.Add(point);
             
@@ -195,19 +195,16 @@ public class AIDirector : MonoBehaviour
                 break;
 
             Node fromNode = currentNode.Connection.FromNode;
-            currentNode = ClosedList.Find(nr => nr.Node == fromNode);
+            currentNode = ClosedList.Find((NodeRecord nr) => nr.Node == fromNode);
 
             if (currentNode == null)
                 break;
         }
         
-        // Path is currently from goal -> start, reverse to get start -> goal
         reconstructedPath.Reverse();
 
-        // Send the computed path to the lead unit so it can follow it
         if (LeadUnit && LeadUnit.TryGetComponent(out Movement movement))
         {
-            // Pass a copy to avoid external modifications to internal list
             movement.SetPath(new List<Vector3>(reconstructedPath));
         }
         
@@ -281,10 +278,17 @@ public class AIDirector : MonoBehaviour
             return;
 
         LeadUnit.TryGetComponent(out Unit leadUnit);
-        leadUnit.SetTargetPos(position);
-        
-        // Compute path and send it to the lead unit
-        ComputeNodes();
+
+        if (usePathfindingInThisScene)
+        {
+            leadUnit.SetTargetPos(position);
+            
+            ComputeNodes();
+        }
+        else
+        {
+            leadUnit.SetTargetPos(position);
+        }
         
         Quaternion targetRotation = Quaternion.LookRotation((position - leadUnit.transform.position).normalized);
         
@@ -319,4 +323,3 @@ public class AIDirector : MonoBehaviour
     
     #endregion
 }
-

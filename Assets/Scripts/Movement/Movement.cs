@@ -31,6 +31,7 @@ public class Movement : MonoBehaviour
         {
             m_targetPos = value;
             m_targetPos.y += m_posOffsetY;
+            isStopped = false;
         }
     }
 
@@ -50,35 +51,17 @@ public class Movement : MonoBehaviour
     private void Start()
     {
         m_targetPos = transform.position;
-        isFinalDestination = true;
+        isFinalDestination = false;
     }
 
-    
     private void Update()
     {
         if (m_path != null && m_path.Count > 0)
-        {
             FollowPath();
-        }
         else
-        {
-            isFinalDestination = true;
             ComputeSteering();
-        }
     }
 
-    
-    private void OnDrawGizmos()
-    {
-        Gizmos.color = Color.blue;
-        Gizmos.DrawRay(transform.position, m_velocity);
-        Gizmos.color = Color.red;
-        Gizmos.DrawRay(transform.position, m_targetPos - transform.position);
-        Gizmos.color = Color.green;
-        Gizmos.DrawRay(transform.position, (m_targetPos - transform.position) - m_velocity);
-    }
-
-    
     public void Stop()
     {
         m_velocity = Vector3.zero;
@@ -98,7 +81,7 @@ public class Movement : MonoBehaviour
         }
         else
         {
-            isFinalDestination = true;
+            isFinalDestination = false;
         }
     }
 
@@ -152,7 +135,7 @@ public class Movement : MonoBehaviour
         Vector3 pos = transform.position;
         Vector3 targetRange = m_targetPos - pos;
         float distance = targetRange.magnitude;
-
+        
         if (isFinalDestination && distance < m_stopDistace)
         {
             Stop();
@@ -207,4 +190,3 @@ public class Movement : MonoBehaviour
         m_rotation = transform.eulerAngles.y;
     }
 }
-
