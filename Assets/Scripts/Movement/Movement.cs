@@ -15,6 +15,7 @@ public class Movement : MonoBehaviour
     private Vector3 m_velocity = Vector3.zero;
 
     private bool isStopped = false;
+    private bool isFinalDestination = false;
 
     
     public Vector3 TargetPos

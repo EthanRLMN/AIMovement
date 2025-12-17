@@ -9,7 +9,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 455012}
-  - component: {fileID: 11400006}
   m_Layer: 0
   m_Name: TileNavGraph
   m_TagString: Untagged
@@ -32,26 +31,3 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &11400006
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 118530}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 50d6b5a92e13a3541b2f76a00869c95a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  GrassCost: 1
-  UnreachableCost: 2147483647
-  GridSizeH: 100
-  GridSizeV: 100
-  SquareSize: 2
-  MaxHeight: 10
-  MaxWalkableHeight: 3
-  DrawGrid: 0
-  DisplayAllNodes: 0
-  DisplayAllLinks: 0
-  RecomputeGraph: 0

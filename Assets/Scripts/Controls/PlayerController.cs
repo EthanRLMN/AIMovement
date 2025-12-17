@@ -26,8 +26,8 @@ public class PlayerController : MonoBehaviour
             targetPos.y += 0.1f;
             GetTargetCursor().transform.position = targetPos;
 
-            if (TileNavGraph.Instance.IsPosValid(newPos))
-                    AIDirector.Instance.SendToPosition(newPos);
+            if (TileNavGraph.Instance.IsPosValid(newPos)) 
+                AIDirector.Instance.SendToPosition(newPos);
         };
     }
 

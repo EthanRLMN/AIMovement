@@ -53,6 +53,8 @@ namespace Navigation
         private Dictionary<Node, List<Connection>> ConnectionsGraph = new Dictionary<Node, List<Connection>>();
         public Dictionary<Node, List<Connection>> GetConnectionsGraph => ConnectionsGraph;
 
+        public List<Node> GetNeighbourNodes(Node node) => GetNeighbours(node);
+
         // threading
         Thread GraphThread = null;
 
@@ -164,7 +166,9 @@ namespace Navigation
 
         private int ComputeConnectionCost(Node fromNode, Node toNode)
         {
-            return fromNode.Weight + toNode.Weight;
+            float baseDist = Vector3.Distance(fromNode.Position, toNode.Position);
+            float weightCost = (fromNode.Weight + toNode.Weight) * 0.5f;
+            return Mathf.RoundToInt(baseDist + weightCost);
         }
 
         public bool IsPosValid(Vector3 pos)
@@ -186,15 +190,15 @@ namespace Navigation
         private Vector2Int GetTileCoordFromPos(Vector3 pos)
 	    {
             Vector3 realPos = pos - gridStartPos;
-            Vector2Int tileCoords = Vector2Int.zero;
-            tileCoords.x = Mathf.FloorToInt(realPos.x / SquareSize);
-            tileCoords.y = Mathf.FloorToInt(realPos.z / SquareSize);
+            Vector2Int tileCoords = Vector2Int.Zero;
+            tileCoords.X = Mathf.FloorToInt(realPos.x / SquareSize);
+            tileCoords.Y = Mathf.FloorToInt(realPos.z / SquareSize);
 		    return tileCoords;
 	    }
 
         private Node GetNode(Vector2Int pos)
         {
-            return GetNode(pos.x, pos.y);
+            return GetNode(pos.X, pos.Y);
         }
 
         private Node GetNode(int x, int y)
@@ -222,8 +226,8 @@ namespace Navigation
         private List<Node> GetNeighbours(Node node)
 	    {
             Vector2Int tileCoord = GetTileCoordFromPos(node.Position);
-            int x = tileCoord.x;
-            int y = tileCoord.y;
+            int x = tileCoord.X;
+            int y = tileCoord.Y;
 
 		    List<Node> nodes = new List<Node>();
 
