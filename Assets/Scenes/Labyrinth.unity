@@ -297,7 +297,7 @@ MonoBehaviour:
   GridSizeV: 100
   SquareSize: 3
   MaxHeight: 10
-  MaxWalkableHeight: 5
+  MaxWalkableHeight: 3
   DrawGrid: 1
   DisplayAllNodes: 1
   DisplayAllLinks: 1

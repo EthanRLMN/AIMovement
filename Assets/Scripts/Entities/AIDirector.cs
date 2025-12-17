@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Navigation;
 using UnityEngine;
 
@@ -48,10 +49,19 @@ public class AIDirector : MonoBehaviour
 
     private void InitFirstNode()
     {
+        ClosedList.Clear();
+        
         TileNavGraph navGraph = TileNavGraph.Instance;
         startNode = navGraph.GetNode(LeadUnit.transform.position);
         goalNode = navGraph.GetNode(LeadUnit.GetComponent<Movement>().TargetPos);
+
+        if (startNode == null || goalNode == null)
+        {
+            Debug.LogWarning("Start or goal node is null.");
+            return;
+        }
         
+        OpenList.Clear();
         NodeRecord startRecord = new NodeRecord
         {
             Node = startNode,
@@ -70,48 +80,98 @@ public class AIDirector : MonoBehaviour
         NodeRecord currentNode = null;
      
         InitFirstNode();
+
+        // If init failed (start or goal null), abort path computation safely
+        if (startNode == null || goalNode == null)
+            return;
+
+        bool goalReached = false;
         
         while (OpenList.Count > 0)
         {
-            OpenList.Sort((a, b) => (a.CostSoFar + a.HeuristicCost).CompareTo(b.CostSoFar + b.HeuristicCost));
+            OpenList.Sort((a, b) =>
+            {
+                float fa = a.CostSoFar + a.HeuristicCost;
+                float fb = b.CostSoFar + b.HeuristicCost;
+                return fa.CompareTo(fb);
+            });
+
             currentNode = OpenList[0];
             OpenList.Remove(currentNode);
 
             if (currentNode.Node == goalNode)
+            {
+                goalReached = true;
                 break;
+            }
             
             foreach (Node neighbour in navGraph.GetNeighbourNodes(currentNode.Node))
             {
+                if (neighbour == null)
+                    continue;
+                
                 if (ClosedList.Exists(nr => nr.Node == neighbour))
                     continue;
 
-                float totalCost = currentNode.CostSoFar + neighbour.Weight;
+                // Calculate cost to reach neighbour (should fix some pathfinding issues)
+                int connectionCost = navGraph.GetConnectionsGraph[currentNode.Node].First(c => c.ToNode == neighbour).Cost;
+                float totalCost = currentNode.CostSoFar + connectionCost;
+
+                // Check if neighbour is already in the open list
                 NodeRecord openNodeRecord = OpenList.Find(nr => nr.Node == neighbour);
                 
                 if (openNodeRecord != null)
                 {
-                    if (openNodeRecord.CostSoFar < totalCost)
+                    // If existing path is better or equal, skip
+                    if (openNodeRecord.CostSoFar <= totalCost)
                         continue;
                 }
                 else
-                    openNodeRecord = new NodeRecord()
+                {
+                    // Create a new record for this neighbour
+                    openNodeRecord = new NodeRecord
                     {
                         Node = neighbour
                     };
+
+                    OpenList.Add(openNodeRecord);
+                }
                 
+                // Update record with better path
                 openNodeRecord.CostSoFar = totalCost;
                 openNodeRecord.HeuristicCost = ComputeHeuristic(openNodeRecord.Node, goalNode);
-                openNodeRecord.Connection = new Connection() {FromNode = currentNode.Node};
-                OpenList.Add(openNodeRecord);
+                openNodeRecord.Connection = new Connection
+                {
+                    FromNode = currentNode.Node,
+                    ToNode = neighbour
+                };
             }
             
             ClosedList.Add(currentNode);
         }
 
-        while (currentNode != null && currentNode.Node != startNode)
+        // If we didn't reach the goal, no path exists
+        if (!goalReached)
+        {
+            Debug.LogWarning("A* failed: no path found between start and goal.");
+            OpenList.Clear();
+            ClosedList.Clear();
+            return;
+        }
+
+        // Reconstruct path from goal to start using ClosedList
+        while (currentNode.Node != startNode)
         {
             Instantiate(GameObject.CreatePrimitive(PrimitiveType.Sphere), currentNode.Node.Position + Vector3.up * 0.5f, Quaternion.identity);
-            currentNode = ClosedList.Find(nr => nr.Node == currentNode.Connection.FromNode);
+
+            if (currentNode.Connection == null || currentNode.Connection.FromNode == null)
+                break;
+
+            Node fromNode = currentNode.Connection.FromNode;
+            currentNode = ClosedList.Find(nr => nr.Node == fromNode);
+
+            if (currentNode == null)
+                break;
         }
         
         OpenList.Clear();
@@ -119,9 +179,14 @@ public class AIDirector : MonoBehaviour
     }
 
 
-    private float ComputeHeuristic(Node startNode, Node goalNode)
+    private float ComputeHeuristic(Node start, Node end)
     {
-        return Mathf.Sqrt(((goalNode.Position.x - startNode.Position.x) * (goalNode.Position.x - startNode.Position.x)) + (goalNode.Position.y - startNode.Position.y) * (goalNode.Position.y - startNode.Position.y));
+        if (start == null || end == null)
+            return 0f;
+
+        float dx = end.Position.x - start.Position.x;
+        float dz = end.Position.z - start.Position.z;
+        return Mathf.Sqrt(dx * dx + dz * dz);
     }
     
 
@@ -217,3 +282,4 @@ public class AIDirector : MonoBehaviour
     
     #endregion
 }
+
